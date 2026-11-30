@@ -32,8 +32,13 @@ jobs:
 
       - name: Add and sync Android platform
         run: |
-          if [ -d "dist/client" ] && [ ! -f "dist/index.html" ]; then
-            cp -r dist/client/* dist/
+          if [ ! -f "dist/index.html" ]; then
+            INDEX_PATH=$(find dist .output -name "index.html" 2>/dev/null | head -n 1)
+            if [ -n "$INDEX_PATH" ]; then
+              SRC_DIR=$(dirname "$INDEX_PATH")
+              echo "Found index.html in $SRC_DIR, copying to dist/"
+              cp -r "$SRC_DIR"/* dist/
+            fi
           fi
           bun add @capacitor/android --minimum-release-age=0
           if [ ! -d "android" ]; then
@@ -51,4 +56,3 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mart-macro-calculator-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
