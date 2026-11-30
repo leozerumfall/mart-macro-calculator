@@ -30,15 +30,23 @@ jobs:
           STATIC: "1"
         run: bun run build
 
-      - name: Add and sync Android platform
+      - name: Prepare dist folder and sync Android
         run: |
-          if [ -d "dist/client" ] && [ ! -f "dist/index.html" ]; then
-            cp -r dist/client/* dist/
+          mkdir -p dist
+          if [ -d ".output/public" ]; then
+            cp -r .output/public/* dist/
           fi
-          if [ ! -f "dist/index.html" ] && [ -f "dist/_shell.html" ]; then
-            cp dist/_shell.html dist/index.html
+          if [ ! -f "dist/index.html" ]; then
+            FOUND_HTML=$(find . -maxdepth 4 -not -path './node_modules*' \( -name "index.html" -o -name "_shell.html" \) | head -n 1)
+            if [ -n "$FOUND_HTML" ]; then
+              SRC_DIR=$(dirname "$FOUND_HTML")
+              cp -r "$SRC_DIR"/* dist/
+              if [ ! -f "dist/index.html" ] && [ -f "dist/_shell.html" ]; then
+                cp dist/_shell.html dist/index.html
+              fi
+            fi
           fi
-          bun add @capacitor/android --minimum-release-age=0
+          ls -la dist/
           if [ ! -d "android" ]; then
             bunx cap add android
           fi
