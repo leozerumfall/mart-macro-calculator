@@ -32,17 +32,14 @@ jobs:
 
       - name: Prepare dist folder and sync Android
         run: |
-          ls -la dist/
+          mkdir -p dist
+          if [ -d ".output/public" ]; then
+            cp -r .output/public/* dist/
+          fi
           if [ -e "dist/_shell.html" ] && [ ! -e "dist/index.html" ]; then
-            cp -L dist/_shell.html dist/index.html
+            cp dist/_shell.html dist/index.html
           fi
-          if [ ! -e "dist/index.html" ]; then
-            HTML_FILE=$(find dist -maxdepth 3 -name "*.html" | head -n 1)
-            if [ -n "$HTML_FILE" ]; then
-              cp -L "$HTML_FILE" dist/index.html
-            fi
-          fi
-          ls -la dist/index.html
+          ls -la dist/
           if [ ! -d "android" ]; then
             bunx cap add android
           fi
