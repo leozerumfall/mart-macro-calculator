@@ -25,11 +25,16 @@ jobs:
       - name: Install dependencies
         run: bun install --minimum-release-age=0
 
-      - name: Build web app
+      - name: Build web app for Android
+        env:
+          STATIC: "1"
         run: bun run build
 
       - name: Add and sync Android platform
         run: |
+          if [ -d "dist/client" ] && [ ! -f "dist/index.html" ]; then
+            cp -r dist/client/* dist/
+          fi
           bun add @capacitor/android --minimum-release-age=0
           if [ ! -d "android" ]; then
             bunx cap add android
