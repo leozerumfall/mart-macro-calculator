@@ -1,0 +1,8 @@
+{
+  "appId": "com.leozerumfall.makrorechner",
+  "appName": "Makro-Rechner",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
